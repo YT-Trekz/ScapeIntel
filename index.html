@@ -48,6 +48,19 @@
       <div id="results" class="results"></div>
     </section>
   </main>
+  <dialog id="history-dialog" aria-labelledby="history-title">
+    <div class="history-header">
+      <div><div class="eyebrow" id="history-market">PRICE HISTORY</div><h2 id="history-title"></h2></div>
+      <button type="button" class="history-close" id="history-close" aria-label="Close price history">×</button>
+    </div>
+    <p class="history-description">A week of reported trade prices. Each point is an average for its time period, not a guaranteed offer. Times are UTC.</p>
+    <div id="history-status" class="history-status" role="status" aria-live="polite"></div>
+    <div id="history-content" hidden>
+      <div class="history-legend"><span class="legend-buy">● Average instant buy</span><span class="legend-sell">● Average instant sell</span></div>
+      <div class="chart-wrap"><svg id="history-chart" viewBox="0 0 640 180" role="img" aria-label="Price trend over the last week; detailed values are listed below"></svg></div>
+      <div class="table-wrap"><table class="history-table"><thead><tr><th scope="col">Date and time (UTC)</th><th scope="col">Avg. buy</th><th scope="col">Avg. sell</th></tr></thead><tbody id="history-rows"></tbody></table></div>
+    </div>
+  </dialog>
   <footer><div class="container footer-inner"><span>✦ &nbsp; ScapeIntel <span class="footer-divider">/</span> Made for adventurers</span><span>Market data from the <a href="https://prices.runescape.wiki/" target="_blank" rel="noopener noreferrer">RuneScape Wiki</a>. Not affiliated with Jagex.</span></div></footer>
 </body>
 </html>

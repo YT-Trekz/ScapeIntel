@@ -1,9 +1,10 @@
-import { games, fetchJson, parseMapping, parsePrices, findItems, formatPrice } from './market.js';
+import { games, fetchJson, parseMapping, parsePrices, findItems, formatPrice, historyUrl, dailyHistory } from './market.js';
 
 const $ = id => document.getElementById(id);
 const database = {};
 let selected = 'osrs';
 let requestId = 0;
+let historyRequestId = 0;
 const cache = {};
 
 function setStatus(message, error = false) {
@@ -41,8 +42,11 @@ function priceRow(label, value, className) {
 }
 
 function createCard(item, prices, game) {
-  const card = document.createElement('article');
+  const card = document.createElement('button');
+  card.type = 'button';
   card.className = 'result-card';
+  card.setAttribute('aria-label', `View price history for ${item.name}`);
+  card.addEventListener('click', () => openHistory(item, game));
   const icon = document.createElement('div');
   icon.className = 'item-icon';
   const image = document.createElement('img');
@@ -66,6 +70,93 @@ function createCard(item, prices, game) {
   card.append(icon, info, priceBox);
   return card;
 }
+
+function drawHistory(points) {
+  const svg = $('history-chart');
+  svg.replaceChildren();
+  const values = points.flatMap(point => [point.high, point.low]).filter(value => value !== null);
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const span = max - min || Math.max(max, 1);
+  const ns = 'http://www.w3.org/2000/svg';
+  for (const [field, color] of [['high', '#73d3a0'], ['low', '#f38c7f']]) {
+    let segments = [];
+    let current = [];
+    points.forEach((point, index) => {
+      if (point[field] === null) {
+        if (current.length) segments.push(current);
+        current = [];
+        return;
+      }
+      const x = 20 + index * 600 / 7;
+      const y = 160 - (point[field] - min) / span * 140;
+      current.push([x, y]);
+    });
+    if (current.length) segments.push(current);
+    segments.forEach(segment => {
+      const polyline = document.createElementNS(ns, 'polyline');
+      polyline.setAttribute('points', segment.map(([x, y]) => `${x},${y}`).join(' '));
+      polyline.setAttribute('fill', 'none');
+      polyline.setAttribute('stroke', color);
+      polyline.setAttribute('stroke-width', '3');
+      svg.append(polyline);
+      segment.forEach(([x, y]) => {
+        const dot = document.createElementNS(ns, 'circle');
+        dot.setAttribute('cx', x);
+        dot.setAttribute('cy', y);
+        dot.setAttribute('r', '4');
+        dot.setAttribute('fill', color);
+        svg.append(dot);
+      });
+    });
+  }
+}
+
+function renderHistory(points) {
+  const rows = $('history-rows');
+  rows.replaceChildren();
+  const dateFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' });
+  [...points].reverse().forEach(point => {
+    const row = document.createElement('tr');
+    [dateFormat.format(new Date(point.timestamp * 1000)), formatPrice(point.high), formatPrice(point.low)].forEach(value => {
+      const cell = document.createElement('td');
+      cell.textContent = value;
+      row.append(cell);
+    });
+    rows.append(row);
+  });
+  drawHistory(points);
+}
+
+async function openHistory(item, game) {
+  const id = ++historyRequestId;
+  const dialog = $('history-dialog');
+  $('history-title').textContent = item.name;
+  $('history-market').textContent = `${game.short} · PRICE HISTORY`;
+  $('history-content').hidden = true;
+  $('history-status').textContent = 'Loading price history…';
+  $('history-status').classList.remove('error');
+  if (!dialog.open) dialog.showModal();
+  try {
+    const points = dailyHistory(await fetchJson(historyUrl(game, item.id)));
+    if (id !== historyRequestId || !dialog.open) return;
+    if (!points.some(point => point.high !== null || point.low !== null)) {
+      $('history-status').textContent = 'No price history is available for this item in the past week.';
+      return;
+    }
+    renderHistory(points);
+    $('history-status').textContent = '';
+    $('history-content').hidden = false;
+  } catch (error) {
+    if (id !== historyRequestId || !dialog.open) return;
+    console.error(`Could not load price history for ${item.name}:`, error);
+    $('history-status').textContent = 'Price history could not be loaded. Close this window and try again.';
+    $('history-status').classList.add('error');
+  }
+}
+
+$('history-close').addEventListener('click', () => $('history-dialog').close());
+$('history-dialog').addEventListener('close', () => { historyRequestId++; });
 
 async function loadMarket(key) {
   try {

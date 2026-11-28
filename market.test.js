@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { fetchJson, parseMapping, parsePrices, findItems, formatPrice } from './market.js';
+import { fetchJson, parseMapping, parsePrices, findItems, formatPrice, games, historyUrl, dailyHistory } from './market.js';
 
 test('mapping and search ignore malformed entries and match case-insensitively', () => {
   const items = parseMapping([{ id: 1, name: 'Dragon scimitar' }, { id: 2, name: 'Shark' }, null, { id: 3 }]);
@@ -20,4 +20,25 @@ test('prices retain zero and distinguish missing prices', () => {
 
 test('network errors are surfaced', async () => {
   await assert.rejects(fetchJson('test', async () => ({ ok: false, status: 503 })), /503/);
+});
+
+test('history uses the correct API parameters for each market', () => {
+  assert.equal(historyUrl(games.osrs, 4151), `${games.osrs.api}/timeseries?timestep=24h&id=4151`);
+  assert.equal(historyUrl(games.rs3, 4151), `${games.rs3.api}/timeseries?lookback=30d&id=4151`);
+});
+
+test('history includes a week ago and leaves missing prices empty', () => {
+  const now = Date.UTC(2026, 10, 28, 12);
+  const day = Date.UTC(2026, 10, 28) / 1000;
+  const data = [
+    { timestamp: day - 7 * 86400, avgHighPrice: 100, avgLowPrice: null },
+    { timestamp: day - 86400 + 3600, avgHighPrice: 120, avgLowPrice: 0 },
+    { timestamp: day + 86400, avgHighPrice: 999, avgLowPrice: 999 },
+  ];
+  const points = dailyHistory({ data }, now);
+  assert.equal(points.length, 8);
+  assert.deepEqual(points[0], { timestamp: day - 7 * 86400, high: 100, low: null });
+  assert.deepEqual(points[6], { timestamp: day - 86400 + 3600, high: 120, low: 0 });
+  assert.deepEqual(points[7], { timestamp: day, high: null, low: null });
+  assert.throws(() => dailyHistory({ data: {} }, now), /Invalid/);
 });
