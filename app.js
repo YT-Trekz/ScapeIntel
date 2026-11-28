@@ -1,4 +1,4 @@
-import { games, fetchJson, parseMapping, parsePrices, findItems, formatPrice, historyUrl, dailyHistory } from './market.js?v=history-2';
+import { games, fetchJson, parseMapping, parsePrices, findItems, formatPrice, historyUrl, dailyHistory } from './market.js?v=dashboard-3';
 
 const $ = id => document.getElementById(id);
 const database = {};
@@ -79,7 +79,7 @@ function drawHistory(points) {
   const max = Math.max(...values);
   const span = max - min || Math.max(max, 1);
   const ns = 'http://www.w3.org/2000/svg';
-  for (const [field, color] of [['high', '#73d3a0'], ['low', '#f38c7f']]) {
+  for (const [field, color] of [['high', '#28775b'], ['low', '#a14c40']]) {
     let segments = [];
     let current = [];
     points.forEach((point, index) => {
