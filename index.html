@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0e13">
+  <meta name="description" content="Look up Grand Exchange prices for RuneScape and Old School RuneScape.">
+  <title>ScapeIntel | Grand Exchange prices</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./" aria-label="ScapeIntel home"><span class="brand-icon" aria-hidden="true">✦</span><span>Scape<span>Intel</span><small>GRAND EXCHANGE</small></span></a>
+      <div class="header-right"><span class="header-caption">YOUR MARKET COMPANION</span><span class="connection" id="connection"><span class="dot"></span> Connecting</span></div>
+    </div>
+  </header>
+  <main class="container">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-content">
+        <div class="eyebrow"><span class="eyebrow-line"></span> THE GRAND EXCHANGE, SIMPLIFIED</div>
+        <h1 id="page-title">Trade smarter.<br><em>Adventure more.</em></h1>
+        <p>Find the latest Grand Exchange prices for your favorite items, all in one place.</p>
+        <div class="market-label">SELECT YOUR MARKET</div>
+        <div class="game-switcher" role="group" aria-label="Choose a game">
+          <button type="button" class="game-option active" data-game="osrs" aria-pressed="true"><span class="game-symbol">⚔</span><span>Old School<small>RuneScape</small></span></button>
+          <button type="button" class="game-option" data-game="rs3" aria-pressed="false"><span class="game-symbol">◆</span><span>RuneScape 3<small>RuneScape</small></span></button>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true"><div class="art-ring"><div class="art-inner">✦</div></div><span class="art-caption">GIELINOR MARKET INTELLIGENCE</span></div>
+    </section>
+
+    <section class="search-panel" aria-labelledby="search-title">
+      <div class="section-head"><div><div class="eyebrow">MARKET SEARCH</div><h2 id="search-title">Find your item</h2><p id="market-description">Search the Old School RuneScape market.</p></div><span class="market-chip" id="market-chip">OSRS MARKET</span></div>
+      <form id="search-form" class="search-form">
+        <label class="sr-only" for="search-input">Item name</label>
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <input id="search-input" type="search" placeholder="Search for an item... e.g. dragon, shark, rune" autocomplete="off" required>
+        <button type="submit" id="search-button">Search <span aria-hidden="true">→</span></button>
+      </form>
+      <div class="search-hint">Search by item name <span>•</span> Prices in gold pieces (GP)</div>
+    </section>
+
+    <section class="results-section" aria-labelledby="results-title">
+      <div class="results-header"><div><div class="eyebrow">YOUR SEARCH</div><h2 id="results-title">Market results</h2></div><span id="result-count"></span></div>
+      <div id="status" class="status" role="status" aria-live="polite">Choose a market and search for an item to get started.</div>
+      <div id="results" class="results"></div>
+    </section>
+  </main>
+  <footer><div class="container footer-inner"><span>✦ &nbsp; ScapeIntel <span class="footer-divider">/</span> Made for adventurers</span><span>Market data from the <a href="https://prices.runescape.wiki/" target="_blank" rel="noopener noreferrer">RuneScape Wiki</a>. Not affiliated with Jagex.</span></div></footer>
+</body>
+</html>
