@@ -1,6 +1,6 @@
 # ScapeIntel
 
-Een opnieuw opgebouwde Grand Exchange-zoeker voor Old School RuneScape en RuneScape 3. De zoekpagina toont instant buy- en sell-prijzen, item-ID en high alchemy-waarde wanneer deze beschikbaar zijn. Klik op een item voor de prijshistorie van de afgelopen week; dit zijn gemiddelde handelsprijzen per tijdvak, geen gegarandeerde aanbiedingen.
+Een opnieuw opgebouwde Grand Exchange-zoeker voor Old School RuneScape en RuneScape 3. De zoekpagina toont instant buy- en sell-prijzen, item-ID en high alchemy-waarde wanneer deze beschikbaar zijn. Klik op een item voor de prijshistorie van de afgelopen week; dit zijn op handelsvolume gewogen daggemiddelden in UTC, geen gegarandeerde aanbiedingen. De huidige dag kan onvolledig zijn.
 
 ## Gebruiken en publiceren
 

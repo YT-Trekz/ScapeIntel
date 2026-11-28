@@ -1,4 +1,4 @@
-import { games, fetchJson, parseMapping, parsePrices, findItems, formatPrice, historyUrl, dailyHistory } from './market.js?v=history-1';
+import { games, fetchJson, parseMapping, parsePrices, findItems, formatPrice, historyUrl, dailyHistory } from './market.js?v=history-2';
 
 const $ = id => document.getElementById(id);
 const database = {};
@@ -115,7 +115,7 @@ function drawHistory(points) {
 function renderHistory(points) {
   const rows = $('history-rows');
   rows.replaceChildren();
-  const dateFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' });
+  const dateFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
   [...points].reverse().forEach(point => {
     const row = document.createElement('tr');
     [dateFormat.format(new Date(point.timestamp * 1000)), formatPrice(point.high), formatPrice(point.low)].forEach(value => {

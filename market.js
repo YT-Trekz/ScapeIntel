@@ -36,21 +36,32 @@ export function historyUrl(game, id) {
 export function dailyHistory(response, now = Date.now()) {
   if (!response || !Array.isArray(response.data)) throw new Error('Invalid price history response');
   const validPrice = value => typeof value === 'number' && Number.isFinite(value) && value >= 0;
-  const points = response.data.filter(point =>
-    point && Number.isFinite(point.timestamp) && point.timestamp > 0 &&
-    point.timestamp * 1000 <= now &&
-    (validPrice(point.avgHighPrice) || validPrice(point.avgLowPrice))
-  );
   const today = Math.floor(now / 86400000) * 86400;
-  return Array.from({ length: 8 }, (_, index) => {
-    const target = today - (7 - index) * 86400;
-    const nearest = points.reduce((best, point) =>
-      Math.abs(point.timestamp - target) < Math.abs((best?.timestamp ?? Infinity) - target) ? point : best, null);
-    if (!nearest || Math.abs(nearest.timestamp - target) > 43200) return { timestamp: target, high: null, low: null };
+  const days = Array.from({ length: 8 }, (_, index) => ({
+    timestamp: today - (7 - index) * 86400,
+    highTotal: 0, highVolume: 0, lowTotal: 0, lowVolume: 0,
+  }));
+  for (const point of response.data) {
+    if (!point || !Number.isFinite(point.timestamp) || point.timestamp <= 0 || point.timestamp * 1000 > now) continue;
+    const date = Math.floor(point.timestamp / 86400) * 86400;
+    const day = days.find(entry => entry.timestamp === date);
+    if (!day) continue;
+    for (const [priceKey, volumeKey, side] of [
+      ['avgHighPrice', 'highPriceVolume', 'high'],
+      ['avgLowPrice', 'lowPriceVolume', 'low'],
+    ]) {
+      if (!validPrice(point[priceKey])) continue;
+      const volume = point[volumeKey];
+      if (!Number.isFinite(volume) || volume <= 0) throw new Error('Invalid price history volume');
+      day[`${side}Total`] += point[priceKey] * volume;
+      day[`${side}Volume`] += volume;
+    }
+  }
+  return days.map(day => {
     return {
-      timestamp: nearest.timestamp,
-      high: validPrice(nearest.avgHighPrice) ? nearest.avgHighPrice : null,
-      low: validPrice(nearest.avgLowPrice) ? nearest.avgLowPrice : null,
+      timestamp: day.timestamp,
+      high: day.highVolume ? day.highTotal / day.highVolume : null,
+      low: day.lowVolume ? day.lowTotal / day.lowVolume : null,
     };
   });
 }
