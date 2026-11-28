@@ -1,4 +1,4 @@
-import { games, fetchJson, parseMapping, parsePrices, findItems, formatPrice, historyUrl, dailyHistory } from './market.js';
+import { games, fetchJson, parseMapping, parsePrices, findItems, formatPrice, historyUrl, dailyHistory } from './market.js?v=history-1';
 
 const $ = id => document.getElementById(id);
 const database = {};
