@@ -10,6 +10,8 @@ De item- en prijsgegevens komen van de RuneScape Wiki API: `/api/v1/osrs` voor O
 
 Met Node.js beschikbaar kun je `npm test` uitvoeren.
 Grand Exchange itemprijzen voor RuneScape 3 en Old School RuneScape.
+
+## Preview
 https://yt-trekz.github.io/ScapeIntel/
 
 <img width="747" height="823" alt="image" src="https://github.com/user-attachments/assets/f08228ff-18b4-4ac9-a23b-0f67d46536a6" />
